@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamdan Tammous · Status</title>
+<meta name="description" content="Hamdan Tammous, Site Reliability Engineer in Amman, Jordan. Multi-cloud Kubernetes, infrastructure as code, observability and disaster recovery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  an engineer's personal site that reads like a well-run production status page: calm, exact, a little dry
+   IDEA   a public status page for "hamdan.prod": components, an architecture map, resolved incidents, release history
+   PICTURE the platform map: request → build → run on 3 clouds → observe → respond, with a recovery path underneath, a pulse travelling through it
+   COLOUR white / steel panels, ink, operational green, alarm red only for "before" and incident labels; night #111417
+   TYPE   Inter Tight 700-800 display, Inter text, JetBrains Mono only for tool names
+   LAYOUT title and status across the top, map full width beneath; phone: title, status, map as a vertical route */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111417);--panel:light-dark(#eef1f4,#1a1f25);--panel2:light-dark(#f7f8fa,#151a1f);--line:light-dark(#d5dbe0,#2a323b);--ink:light-dark(#0e1114,#e9edf0);--soft:light-dark(#4a545e,#a7b1bb);--ok:light-dark(#0d8a47,#3fd17f);--okbg:light-dark(#e3f5ea,#14301f);--red:light-dark(#d81f14,#ff5a4f);--redbg:light-dark(#fde7e5,#3a1714);--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--disp:"Inter Tight",Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+:focus-visible{outline:2px solid var(--ok);outline-offset:3px;border-radius:4px}
+code,.t{font:500 13px var(--mono)}
+
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{max-width:1240px;margin:0 auto;padding:12px max(5vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:800 13px var(--disp)}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;margin-left:auto}
+.links a{text-decoration:none;color:var(--soft);padding:6px 0}
+.links a:hover{color:var(--ink)}
+.sub{background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:14.5px;padding:9px 16px;border-radius:8px;white-space:nowrap}
+
+/* hero */
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end;margin-bottom:28px}
+h1{font:800 clamp(44px,7vw,84px)/1 var(--disp);letter-spacing:-.035em;margin:0}
+.role{font-size:clamp(17px,1.8vw,20px);color:var(--soft);margin:12px 0 0;max-width:46ch}
+.statusbox{border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:var(--okbg);min-width:280px}
+.sb1{display:flex;align-items:center;gap:10px;font:700 17px var(--disp);color:var(--ok)}
+.pulse{width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent);animation:ring 2.4s infinite}
+@keyframes ring{70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.sb2{font-size:14px;color:var(--soft);margin-top:4px}
+.sb2 b{color:var(--ink);font-weight:600}
+
+/* map */
+.map{border:1px solid var(--line);border-radius:16px;background:var(--panel2);padding:clamp(16px,2.4vw,28px)}
+.maphead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin-bottom:18px;font-size:14px;color:var(--soft)}
+.maphead b{color:var(--ink);font-weight:600}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;position:relative}
+.st{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:border-color .3s,box-shadow .3s}
+.st:not(:last-child)::after{content:"";position:absolute;top:34px;right:-23px;width:22px;height:2px;background:var(--line)}
+.st:not(:last-child)::before{content:"";position:absolute;top:30px;right:-24px;border:5px solid transparent;border-left:7px solid var(--line);border-right:0;z-index:1}
+.st.on{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+.st.on:not(:last-child)::after{background:var(--ok)}
+.sl{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;color:var(--soft);font-weight:600}
+.sl i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.st h3{margin:0;font:700 17px/1.2 var(--disp)}
+.st p{margin:0;font-size:14px;color:var(--soft);line-height:1.45}
+.tools{display:flex;flex-wrap:wrap;gap:5px}
+.tools span{font:500 12px var(--mono);background:var(--panel);border-radius:5px;padding:2px 7px}
+.clouds{display:grid;gap:6px}
+.cl{display:flex;justify-content:space-between;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13.5px;font-weight:600}
+.cl span{font:500 12px var(--mono);color:var(--soft)}
+.kpi{margin-top:auto;padding-top:6px;font:700 15px var(--disp);color:var(--ok)}
+.kpi small{display:block;font:500 12.5px Inter,sans-serif;color:var(--soft)}
+.dr{margin-top:22px;border:1px dashed var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;background:var(--bg)}
+.dr b{font:700 16px var(--disp)}
+.dr span{font-size:14px;color:var(--soft)}
+.dr em{margin-left:auto;font-style:normal;font:700 14px var(--disp);color:var(--ok);white-space:nowrap}
+
+/* section heads */
+.sh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 40px;align-items:end;margin-bottom:28px}
+h2{font:800 clamp(32px,4.2vw,50px)/1.05 var(--disp);letter-spacing:-.025em;margin:0;text-wrap:balance}
+.sh p{margin:0;color:var(--soft);max-width:56ch}
+
+/* components */
+.comp{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) auto;gap:8px 24px;padding:16px 20px;border-bottom:1px solid var(--line);align-items:baseline}
+.row:last-child{border-bottom:0}
+.row:nth-child(odd){background:var(--panel2)}
+.row h3{margin:0;font:700 16.5px var(--disp)}
+.row p{margin:0;color:var(--soft);font-size:15px}
+.op{font-size:13px;font-weight:600;color:var(--ok);background:var(--okbg);border-radius:999px;padding:3px 10px;white-space:nowrap}
+
+/* impact */
+.imp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ic{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--panel2)}
+.ic h3{margin:0 0 2px;font:700 18px var(--disp)}
+.ic .big{font:800 clamp(30px,3.6vw,44px)/1.1 var(--disp);letter-spacing:-.02em;margin:10px 0 14px;white-space:nowrap}
+.ic .big s{color:var(--red);text-decoration-thickness:3px;font-weight:700}
+.bars{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}
+.br span{color:var(--soft)}
+.trk{height:14px;background:var(--panel);border-radius:4px;overflow:hidden}
+.trk i{display:block;height:100%;border-radius:4px}
+.trk .b{background:var(--red)}
+.trk .a{background:var(--ok)}
+.br b{font-weight:600;white-space:nowrap}
+.note{font-size:13px;color:var(--soft);margin:14px 0 0}
+
+/* incidents */
+.inc{display:grid;gap:16px}
+.pm{border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:10px 32px;background:var(--bg)}
+.pm .meta{display:flex;flex-direction:column;gap:8px}
+.pm .id{font:500 13px var(--mono);color:var(--soft)}
+.res{align-self:start;font-size:13px;font-weight:600;color:var(--ok);background:var(--okbg);border-radius:999px;padding:3px 10px}
+.pm h3{margin:0 0 10px;font:700 21px/1.25 var(--disp)}
+.pm dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 16px;margin:0;font-size:15.5px}
+.pm dt{color:var(--soft);font-weight:600}
+.pm dd{margin:0}
+.pm dd.r{font-weight:600;color:var(--ok)}
+
+/* releases */
+.rel{position:relative;display:grid;gap:14px}
+.rv{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:8px 32px;padding:22px;border:1px solid var(--line);border-radius:14px}
+.rv.cur{border-color:var(--ok);background:var(--okbg)}
+.ver{font:800 28px var(--disp);letter-spacing:-.02em}
+.when{color:var(--soft);font-size:14px;white-space:nowrap}
+.rv h3{margin:0;font:700 20px var(--disp)}
+.rv .org{color:var(--soft);margin:2px 0 10px}
+.rv ul{margin:0;padding-left:18px;font-size:15.5px}
+.rv li{margin:4px 0}
+
+/* credentials */
+.cred{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cc{border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.cc .iss{font-size:13px;color:var(--soft);font-weight:600}
+.cc h3{margin:0;font:700 17px/1.25 var(--disp)}
+.cc .tag{margin-top:auto;padding-top:8px;align-self:start}
+.wip{font-size:13px;font-weight:600;color:light-dark(#8a5a00,#ffcf6b);background:light-dark(#fff1d6,#3a2c10);border-radius:999px;padding:3px 10px}
+
+/* contact */
+.cta{background:var(--ink);color:var(--bg);border-radius:20px;padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px;align-items:center}
+.cta h2{color:var(--bg)}
+.cta p{color:color-mix(in srgb,var(--bg) 75%,var(--ink));margin:12px 0 0}
+.acts{display:grid;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid color-mix(in srgb,var(--bg) 30%,var(--ink));color:var(--bg);background:transparent;cursor:pointer;font-size:15.5px}
+.btn.p{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#08140d)}
+.copy{display:flex;gap:10px;align-items:center;border:1px solid color-mix(in srgb,var(--bg) 30%,var(--ink));border-radius:10px;padding:6px 6px 6px 14px}
+.copy code{flex:1;overflow-wrap:anywhere;color:var(--bg)}
+.copy button{min-height:38px;padding:0 14px;border-radius:7px;border:0;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
+#msg{font-size:13.5px;min-height:1.4em;margin:0}
+
+footer{border-top:1px solid var(--line);padding:24px max(5vw,16px)}
+.foot{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;font-size:14px;color:var(--soft)}
+.foot nav{display:flex;gap:18px;flex-wrap:wrap}
+.foot a{text-decoration:none}
+
+@media(max-width:1000px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}.st::after,.st::before{display:none}.route .st:last-child{grid-column:1/-1}.cred{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.top,.sh,.imp,.pm,.rv,.cta{grid-template-columns:minmax(0,1fr)}.statusbox{min-width:0}.row{grid-template-columns:minmax(0,1fr) auto}.row p{grid-column:1/-1;grid-row:2}.links{order:3;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto}.sub{margin-left:auto}}
+@media(max-width:560px){.route{grid-template-columns:minmax(0,1fr)}.cred{grid-template-columns:minmax(0,1fr)}.pm dl{grid-template-columns:minmax(0,1fr)}.pm dd{margin-bottom:6px}.dr em{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}html{scroll-behavior:auto}.st{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="#top"><span class="logo">HT</span>hamdan.prod</a>
+    <nav class="links" aria-label="Sections"><a href="#components">Components</a><a href="#impact">Impact</a><a href="#incidents">Incidents</a><a href="#releases">Releases</a><a href="#lab">Lab</a><a href="#credentials">Credentials</a></nav>
+    <a class="sub" href="#contact">Get in touch</a>
+  </div>
+</header>
+
+<main>
+<section id="top" class="band" style="padding-bottom:clamp(32px,4vw,56px)">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Hamdan Tammous</h1>
+        <p class="role">Site Reliability Engineer in Amman, Jordan. I build and run multi-cloud platforms for enterprise banking environments on AWS, Azure and GCP.</p>
+      </div>
+      <div class="statusbox" role="status">
+        <div class="sb1"><span class="pulse" aria-hidden="true"></span>All systems operational</div>
+        <div class="sb2">Amman <b id="clock">--:--</b> (UTC+3) · <b>3 yrs</b> in infrastructure</div>
+      </div>
+    </div>
+
+    <figure class="map" style="margin:0" aria-label="How I work: a request becomes code, runs on three clouds, is observed, and incidents are handled, with disaster recovery underneath">
+      <div class="maphead"><span><b>Platform map</b> · the path a customer environment takes, and where I work on it</span><span>Live pulse shows the flow</span></div>
+      <div class="route" id="route">
+        <div class="st"><div class="sl">1 · Request <i></i></div><h3>Self-service form</h3><p>Engineers fill in a form instead of raising tickets for new environments.</p><div class="tools"><span>GitLab Pages</span></div><div class="kpi">days → ~1 h<small>new customer setup</small></div></div>
+        <div class="st"><div class="sl">2 · Build <i></i></div><h3>Code &amp; pipeline</h3><p>Reusable modules generate the environment and open a merge request for review.</p><div class="tools"><span>Terraform</span><span>OpenTofu</span><span>Helm</span><span>GitLab CI/CD</span></div></div>
+        <div class="st"><div class="sl">3 · Run <i></i></div><h3>Three clouds</h3><div class="clouds"><div class="cl">AWS<span>EKS</span></div><div class="cl">Azure<span>AKS</span></div><div class="cl">GCP<span>GKE</span></div></div><div class="kpi">~30% lower<small>AWS spend via scheduling</small></div></div>
+        <div class="st"><div class="sl">4 · Observe <i></i></div><h3>Logs &amp; alerts</h3><p>Windows and Linux servers across multiple sites in one place, one status dashboard.</p><div class="tools"><span>Grafana</span><span>Loki</span><span>AlarmsOne</span><span>Azure Monitor</span></div></div>
+        <div class="st"><div class="sl">5 · Respond <i></i></div><h3>On-call &amp; RCA</h3><p>On-call response, a read-only AI agent for investigation, postmortems and runbooks.</p><div class="tools"><span>Claude Code</span><span>runbooks</span></div><div class="kpi">1–2 h → ~30 min<small>incident investigation</small></div></div>
+      </div>
+      <div class="dr"><b>Recovery path</b><span>Azure disaster recovery against defined RTO and RPO targets, behind every stage</span><em>tested every 6 months</em></div>
+    </figure>
+  </div>
+</section>
+
+<section id="components" class="band" style="background:var(--panel2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sh"><h2>Components</h2><p>What I'm responsible for day to day, written the way a status page lists its services.</p></div>
+    <div class="comp" id="comp"></div>
+  </div>
+</section>
+
+<section id="impact" class="band">
+  <div class="wrap">
+    <div class="sh"><h2>Before and after</h2><p>Results from my own work. Bars are scaled conservatively, against the lowest value of each "before" range.</p></div>
+    <div class="imp" id="imp"></div>
+  </div>
+</section>
+
+<section id="incidents" class="band" style="background:var(--panel2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sh"><h2>Resolved incidents</h2><p>The problems I've fixed, written as short postmortems: what was wrong, what I changed and what happened next.</p></div>
+    <div class="inc" id="inc"></div>
+  </div>
+</section>
+
+<section id="releases" class="band">
+  <div class="wrap">
+    <div class="sh"><h2>Release history</h2><p>Each role shipped on top of the last: support, then systems, then reliability engineering.</p></div>
+    <div class="rel" id="rel"></div>
+  </div>
+</section>
+
+<section id="lab" class="band">
+  <div class="wrap">
+    <div class="sh"><h2>Lab work</h2><p>Hands-on projects I build outside work to practise tools beyond my day job. Lab environments, not production.</p></div>
+    <article class="pm">
+      <div class="meta"><span class="id">LAB-01 · AWS · Kubernetes</span><span class="wip">Lab project</span></div>
+      <div><h3>End-to-end DevOps pipeline for a streaming-app clone</h3><dl>
+        <dt>Infra</dt><dd>Terraform for the VPC, EC2, EKS cluster, IAM and ECR on AWS.</dd>
+        <dt>CI</dt><dd>Jenkins pipeline with SonarQube quality gates, Trivy image scanning, Docker build and push to ECR.</dd>
+        <dt>CD</dt><dd>GitOps deployment to EKS with ArgoCD; monitoring with Prometheus and Grafana via Helm; cleanup and destroy pipelines.</dd>
+        <dt>Code</dt><dd class="r"><a href="https://github.com/tammoous/amzn-prime-app" target="_blank" rel="noopener">github.com/tammoous/amzn-prime-app</a></dd>
+      </dl></div>
+    </article>
+  </div>
+</section>
+
+<section id="credentials" class="band" style="background:var(--panel2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sh"><h2>Credentials</h2><p>Certifications and education.</p></div>
+    <div class="cred">
+      <div class="cc"><span class="iss">Microsoft</span><h3>Azure Administrator Associate</h3><span class="t">AZ-104</span><span class="tag op">Certified</span></div>
+      <div class="cc"><span class="iss">Palo Alto Networks</span><h3>Certified Network Security Engineer</h3><span class="t">PCNSE</span><span class="tag op">Certified</span></div>
+      <div class="cc"><span class="iss">Amazon Web Services</span><h3>Solutions Architect – Associate</h3><span class="t">SAA-C03</span><span class="tag wip">In progress</span></div>
+      <div class="cc"><span class="iss">Al-Zaytoonah University of Jordan</span><h3>B.Sc. Computer Science</h3><span class="t">2016 – 2023</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="band">
+  <div class="wrap cta">
+    <div>
+      <h2>Want reliability on your team?</h2>
+      <p>I'm happy to talk about SRE, platform engineering, multi-cloud operations and disaster recovery. Email is the fastest way to reach me.</p>
+    </div>
+    <div class="acts">
+      <a class="btn p" href="mailto:tammoous@gmail.com">Email tammoous@gmail.com</a>
+      <a class="btn" href="https://www.linkedin.com/in/hamdantammous" target="_blank" rel="noopener">LinkedIn · /in/hamdantammous</a>
+      <a class="btn" href="https://github.com/tammoous" target="_blank" rel="noopener">GitHub · /tammoous</a>
+      <div class="copy"><code>tammoous@gmail.com</code><button type="button" id="copy">Copy</button></div>
+      <p id="msg" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="foot">
+    <span>© 2026 Hamdan Tammous · Amman, Jordan</span>
+    <nav aria-label="Footer"><a href="https://www.linkedin.com/in/hamdantammous" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/tammoous" target="_blank" rel="noopener">GitHub</a><a href="mailto:tammoous@gmail.com">Email</a><a href="#top">Back to top</a></nav>
+  </div>
+</footer>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const comps = [
+  ['Multi-cloud infrastructure','AWS, Azure and GCP environments for enterprise banking customers, including design and delivery from architecture to production.'],
+  ['Kubernetes','Clusters on Amazon EKS, Google Kubernetes Engine and Azure Kubernetes Service, deployed with Helm.'],
+  ['Infrastructure as code & CI/CD','Terraform and OpenTofu modules run through GitLab CI/CD, with a self-service front end on GitLab Pages.'],
+  ['Observability & alerting','Centralized logs in Grafana and Loki, alerting through Grafana and AlarmsOne, Azure Monitor and CloudWatch.'],
+  ['Incident response','On-call response, root-cause analyses, postmortems, runbooks and alert rules.'],
+  ['Disaster recovery','Azure DR against defined RTO and RPO targets, tested every 6 months; Acronis and AvePoint backups.'],
+  ['Identity & endpoint security','Microsoft Entra ID, Active Directory, MFA, Conditional Access, Intune, Autopilot and CrowdStrike Falcon.'],
+  ['Hybrid & network','VMware vSphere, Hyper-V, Azure Arc, Cloudflare Tunnel, VPC/VNet, VPN, DNS and load balancing.'],
+  ['Cost (FinOps)','Shutdown schedules for non-production environments and commitment-based discounts on AWS, Azure and GCP.']
+];
+
+/* before/after: minutes. before uses the low end of the stated range so bars never overstate the gain */
+const impact = [
+  {t:'New customer environment', big:'<s>several days</s> → ~1 h', b:['several days', 1440], a:['~1 hour', 60], note:'"several days" drawn as one day, the most cautious reading'},
+  {t:'Incident investigation', big:'<s>1–2 h</s> → ~30 min', b:['1–2 hours', 60], a:['~30 min', 30]},
+  {t:'Device onboarding', big:'<s>1–2 h</s> → ~10 min', b:['1–2 hours', 60], a:['~10 min', 10]},
+  {t:'AWS spend', big:'~30% lower', b:['before', 100], a:['after', 70], pct:true}
+];
+
+const incidents = [
+  {id:'PM-01', area:'Provisioning', title:'New customer environments took several days to set up',
+   cause:'Each environment needed per-customer code and manual configuration, which was slow and error-prone.',
+   fix:'Designed and implemented a self-service platform: a GitLab Pages form drives reusable Terraform/OpenTofu modules that create the environment and open the merge request.',
+   res:'Setup down to about 1 hour, with no per-customer code and no hand-typed settings.'},
+  {id:'PM-02', area:'Incident response', title:'Incident investigations took 1–2 hours',
+   fix:'Built a secure, read-only AI investigation agent with Claude Code that identifies the root cause and proposes a remediation plan.',
+   res:'Investigation down to about 30 minutes.'},
+  {id:'PM-03', area:'Observability', title:'Server health was checked manually every day',
+   fix:'Centralized logging in Grafana and Loki, built one status dashboard, and routed alerts through Grafana and AlarmsOne.',
+   res:'One dashboard replaced the manual daily check for engineers and management.'},
+  {id:'PM-04', area:'Cost', title:'Non-production environments added avoidable AWS spend',
+   fix:'Automated shutdown schedules on AWS, and applied the same scheduling with commitment-based discounts on Azure and GCP.',
+   res:'About 30% lower AWS spend.'},
+  {id:'PM-05', area:'IT operations', title:'New joiners waited about an hour for accounts and devices',
+   fix:'Automated onboarding end to end: an HR ticket triggers account and device setup in one flow, with Windows Autopilot for devices.',
+   res:'Onboarding down to about 10 minutes.'}
+];
+
+const releases = [
+  {v:'v3.0', cur:true, when:'Feb 2026 – present', title:'Site Reliability Engineer', org:'Eastnets · Amman',
+   items:['Built the self-service provisioning platform and the read-only AI investigation agent.','Run Kubernetes and infrastructure as code across AWS, GCP and Azure.','Designed and delivered AWS and Azure infrastructure for large banking customers.','On-call response, root-cause analyses, postmortems and runbooks; Azure DR tested every 6 months.']},
+  {v:'v2.0', when:'Dec 2023 – Jan 2026', title:'IT Systems Specialist', org:'Eastnets · Amman',
+   items:['Migrated company servers and endpoints to Azure and Microsoft Intune.','Automated joiner onboarding and all software deployment and third-party patching.','Rolled out MFA and Conditional Access company-wide; built Azure DR for critical servers.']},
+  {v:'v1.0', when:'Jul 2017 – Oct 2021', title:'Technical Support', org:'Al-Zaytoonah University · Amman',
+   items:['Supported student workstations, devices and software across the campus IT environment.']}
+];
+
+document.getElementById('comp').innerHTML = comps.map(c => '<div class="row"><h3>' + c[0] + '</h3><p>' + c[1] + '</p><span class="op">Operational</span></div>').join('');
+
+document.getElementById('imp').innerHTML = impact.map(m => {
+  const max = m.b[1];
+  const w = v => Math.max(2, v / max * 100).toFixed(1) + '%';
+  return '<div class="ic"><h3>' + m.t + '</h3><div class="big">' + m.big + '</div><div class="bars">' +
+    '<div class="br"><span>Before</span><div class="trk"><i class="b" style="width:' + w(m.b[1]) + '"></i></div><b>' + m.b[0] + '</b></div>' +
+    '<div class="br"><span>After</span><div class="trk"><i class="a" style="width:' + w(m.a[1]) + '"></i></div><b>' + m.a[0] + '</b></div></div>' +
+    (m.note ? '<p class="note">' + m.note + '</p>' : '') + '</div>';
+}).join('');
+
+document.getElementById('inc').innerHTML = incidents.map(p =>
+  '<article class="pm"><div class="meta"><span class="id">' + p.id + ' · ' + p.area + '</span><span class="res">Resolved</span></div><div><h3>' + p.title + '</h3><dl>' +
+  (p.cause ? '<dt>Root cause</dt><dd>' + p.cause + '</dd>' : '') + '<dt>Fix</dt><dd>' + p.fix + '</dd><dt>Result</dt><dd class="r">' + p.res + '</dd></dl></div></article>').join('');
+
+document.getElementById('rel').innerHTML = releases.map(r =>
+  '<div class="rv' + (r.cur ? ' cur' : '') + '"><div><div class="ver">' + r.v + '</div><div class="when">' + r.when + '</div></div><div><h3>' + r.title + '</h3><p class="org">' + r.org + '</p><ul>' +
+  r.items.map(i => '<li>' + i + '</li>').join('') + '</ul></div></div>').join('');
+
+/* clock */
+const clock = document.getElementById('clock');
+const fmt = new Intl.DateTimeFormat('en-GB', {hour:'2-digit', minute:'2-digit', timeZone:'Asia/Amman'});
+const tick = () => { try { clock.textContent = fmt.format(new Date()); } catch (e) { clock.textContent = ''; } };
+tick(); setInterval(tick, 15000);
+
+/* pulse through the route */
+const st = document.querySelectorAll('#route .st');
+if (!reduce && st.length) {
+  let i = 0;
+  const step = () => { st.forEach((s, j) => s.classList.toggle('on', j === i)); i = (i + 1) % st.length; };
+  step(); setInterval(step, 1400);
+}
+
+/* copy */
+const btn = document.getElementById('copy');
+const msg = document.getElementById('msg');
+btn.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText('tammoous@gmail.com'); btn.textContent = 'Copied'; msg.textContent = 'Email address copied.'; }
+  catch (e) { msg.textContent = 'Copy is blocked here. The address is tammoous@gmail.com'; }
+  setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+});
+}
+</script>
+</body>
+</html>
